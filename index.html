@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Felix Waltz ist ein heftiger Typ.</title>
+<meta name="description" content="Felix Waltz ist ein heftiger Typ. Bitte schicken Sie das Geld hier hin.">
+<meta property="og:title" content="Felix Waltz ist ein heftiger Typ.">
+<meta property="og:description" content="Bitte schicken Sie das Geld hier hin.">
+<meta property="og:image" content="https://heftigertyp.de/felix.jpg">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23000'/%3E%3Ccircle cx='32' cy='32' r='22' fill='%23fff'/%3E%3Cpath d='M32 31V14' stroke='%23000' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --pad: clamp(20px, 5.2vw, 110px);
+    --gap: clamp(24px, 5vw, 120px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: #000; -webkit-text-size-adjust: 100%; }
+  body {
+    background: #000;
+    color: #fff;
+    font-family: "Helvetica Neue", Helvetica, Inter, "Segoe UI", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding: calc(var(--pad) * .75) var(--pad) var(--pad);
+  }
+
+  /* Kopfzeile */
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: clamp(24px, 3.4vw, 56px);
+    position: relative;
+  }
+  .brand {
+    font-weight: 300;
+    font-size: clamp(13px, 1.1vw, 16px);
+    line-height: 1.2;
+    letter-spacing: .06em;
+    color: #fff;
+    text-decoration: none;
+    padding-top: 6px;
+  }
+
+  .menu { position: relative; }
+  .star-btn {
+    appearance: none;
+    background: none;
+    border: 0;
+    color: #fff;
+    cursor: pointer;
+    width: clamp(40px, 3.4vw, 56px);
+    height: clamp(40px, 3.4vw, 56px);
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border-radius: 0;
+  }
+  .star-btn svg { width: 100%; height: 100%; overflow: visible; }
+  .knob {
+    transform-box: view-box;
+    transform-origin: 32px 32px;
+    transform: rotate(-60deg);
+    transition: transform .55s cubic-bezier(.3,1.4,.4,1);
+  }
+  .star-btn:hover .knob, .star-btn:focus-visible .knob { transform: rotate(-35deg); }
+  .star-btn[aria-expanded="true"] .knob { transform: rotate(75deg); }
+  .star-btn:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+
+  .panel {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 14px);
+    display: flex;
+    gap: 6px;
+    padding: 8px;
+    background: #fff;
+    z-index: 5;
+    opacity: 0;
+    transform: translateY(-6px);
+    pointer-events: none;
+    visibility: hidden;
+    transition: opacity .2s ease, transform .2s ease, visibility 0s linear .2s;
+  }
+  .panel.open {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    visibility: visible;
+    transition: opacity .2s ease, transform .2s ease;
+  }
+  .panel a {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    color: #000;
+    transition: background .15s ease, color .15s ease;
+  }
+  .panel a:hover, .panel a:focus-visible { background: #000; color: #fff; outline: none; }
+  .panel svg { width: 24px; height: 24px; }
+
+  /* Inhalt */
+  main {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--gap);
+  }
+
+  .copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 0;
+    padding-bottom: 2px;
+  }
+  h1 {
+    font-size: clamp(32px, 4.7vw, 88px);
+    line-height: .98;
+    letter-spacing: -0.035em;
+    font-weight: 800;
+    text-wrap: balance;
+    margin-bottom: clamp(32px, 4vw, 64px);
+  }
+  .ask {
+    font-size: clamp(15px, 1.3vw, 21px);
+    line-height: 1.3;
+    font-weight: 400;
+    color: rgba(255,255,255,.78);
+  }
+  .pay {
+    align-self: flex-start;
+    margin-top: 10px;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-bottom: 1.5px solid #fff;
+    padding-bottom: 3px;
+    transition: background .15s ease, color .15s ease;
+  }
+  .pay:hover, .pay:focus-visible { background: #fff; color: #000; outline: none; }
+
+  .photo { position: relative; min-height: 320px; overflow: hidden; }
+  .photo img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 6%;
+  }
+
+  @media (max-width: 760px) {
+    main { grid-template-columns: 1fr; gap: 28px; align-content: start; }
+    .photo { order: -1; }
+    .photo { aspect-ratio: 1 / 1.05; min-height: 0; }
+    .copy { justify-content: flex-start; }
+    h1 { font-size: clamp(32px, 9.6vw, 48px); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <header>
+    <a class="brand" href="/">heftigertyp.de</a>
+
+    <div class="menu">
+      <button class="star-btn" id="star" type="button" aria-expanded="false" aria-controls="panel" aria-label="Kontakt öffnen">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><line x1="14.32" y1="49.68" x2="10.43" y2="53.57"/><line x1="6.80" y1="40.19" x2="3.47" y2="41.27"/><line x1="5.83" y1="27.85" x2="2.37" y2="27.31"/><line x1="10.56" y1="16.42" x2="7.73" y2="14.37"/><line x1="19.97" y1="8.39" x2="18.38" y2="5.27"/><line x1="32.00" y1="7.00" x2="32.00" y2="1.50"/><line x1="44.03" y1="8.39" x2="45.62" y2="5.27"/><line x1="53.44" y1="16.42" x2="56.27" y2="14.37"/><line x1="58.17" y1="27.85" x2="61.63" y2="27.31"/><line x1="57.20" y1="40.19" x2="60.53" y2="41.27"/><line x1="49.68" y1="49.68" x2="53.57" y2="53.57"/></g>
+          <g class="knob"><circle cx="32" cy="32" r="18" fill="currentColor"/><circle cx="32" cy="32" r="12.5" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="1"/><line x1="32" y1="31" x2="32" y2="17.5" stroke="#000" stroke-width="3" stroke-linecap="round"/></g>
+        </svg>
+      </button>
+      <div class="panel" id="panel" role="group" aria-label="Kontakt">
+        <a href="mailto:info@felixwaltz.de" aria-label="E-Mail an Felix" title="E-Mail">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="1"/><path d="M3 6l9 7 9-7"/></svg>
+        </a>
+        <a href="https://www.instagram.com/waltzfelix" target="_blank" rel="noopener noreferrer" aria-label="Felix auf Instagram" title="Instagram">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r=".9" fill="currentColor" stroke="none"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="copy">
+      <h1>Felix Waltz ist ein heftiger Typ.</h1>
+      <p class="ask">Bitte schicken Sie das Geld hier&nbsp;hin.</p>
+      <a class="pay" href="https://www.paypal.com/paypalme/waltzfelix/0,10" target="_blank" rel="noopener noreferrer">Paypal Me&nbsp;→</a>
+    </section>
+
+    <figure class="photo">
+      <img src="felix.jpg" alt="Felix Waltz mit zerzauster blonder Frisur, Sonnenbrille und Zahnbürste im Mund vor einem Spiegel" width="1500" height="2000" fetchpriority="high">
+    </figure>
+  </main>
+</div>
+
+<script>
+  (function () {
+    var btn = document.getElementById('star');
+    var panel = document.getElementById('panel');
+    function setOpen(open) {
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      panel.classList.toggle('open', open);
+    }
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      setOpen(btn.getAttribute('aria-expanded') !== 'true');
+    });
+    document.addEventListener('click', function (e) {
+      if (!panel.contains(e.target)) setOpen(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { setOpen(false); btn.focus(); }
+    });
+  })();
+</script>
+</body>
+</html>
