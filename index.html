@@ -78,36 +78,61 @@
 
   .panel {
     position: absolute;
-    right: 0;
-    top: calc(100% + 14px);
-    display: flex;
-    gap: 6px;
-    padding: 8px;
-    background: #fff;
+    right: -14px;
+    top: calc(100% - 6px);
+    width: min(260px, 78vw);
+    aspect-ratio: 240 / 216;
     z-index: 5;
+    display: grid;
+    place-items: center;
     opacity: 0;
-    transform: translateY(-6px);
+    transform: scale(.1) rotate(-14deg);
+    transform-origin: 88% 0;
     pointer-events: none;
     visibility: hidden;
-    transition: opacity .2s ease, transform .2s ease, visibility 0s linear .2s;
+    transition: opacity .15s ease, transform .15s ease, visibility 0s linear .15s;
   }
   .panel.open {
     opacity: 1;
     transform: none;
     pointer-events: auto;
     visibility: visible;
-    transition: opacity .2s ease, transform .2s ease;
+    animation: pow .5s cubic-bezier(.2,1.6,.4,1) both;
+    transition: none;
   }
+  @keyframes pow {
+    0%   { transform: scale(.1) rotate(-14deg); }
+    55%  { transform: scale(1.14) rotate(3deg); }
+    100% { transform: scale(1) rotate(0); }
+  }
+  .burst { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .burst .shade { fill: #fff; }
+  .burst .body  { fill: #ffd400; stroke: #000; stroke-width: 4; stroke-linejoin: miter; }
+  .links { position: relative; display: flex; gap: 14px; margin-top: 4px; }
   .panel a {
-    width: 48px;
-    height: 48px;
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    color: #000;
+    text-decoration: none;
+    font-weight: 900;
+    font-size: 12px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    transition: transform .12s ease;
+  }
+  .panel a:hover, .panel a:focus-visible { transform: scale(1.12) rotate(-4deg); outline: none; }
+  .panel a:focus-visible .ico { background: #fff; color: #000; }
+  .ico {
+    width: 52px;
+    height: 52px;
     display: grid;
     place-items: center;
-    color: #000;
-    transition: background .15s ease, color .15s ease;
+    background: #000;
+    color: #ffd400;
+    border-radius: 50%;
   }
-  .panel a:hover, .panel a:focus-visible { background: #000; color: #fff; outline: none; }
-  .panel svg { width: 24px; height: 24px; }
+  .panel svg.i { width: 26px; height: 26px; }
 
   /* Inhalt */
   main {
@@ -192,12 +217,20 @@
         </svg>
       </button>
       <div class="panel" id="panel" role="group" aria-label="Kontakt">
-        <a href="mailto:info@felixwaltz.de" aria-label="E-Mail an Felix" title="E-Mail">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="1"/><path d="M3 6l9 7 9-7"/></svg>
-        </a>
-        <a href="https://www.instagram.com/waltzfelix" target="_blank" rel="noopener noreferrer" aria-label="Felix auf Instagram" title="Instagram">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r=".9" fill="currentColor" stroke="none"/></svg>
-        </a>
+        <svg class="burst" viewBox="0 0 240 216" aria-hidden="true">
+          <polygon class="shade" points="120.0,16.5 136.0,52.5 170.8,25.1 163.6,65.8 209.2,55.2 184.6,87.0 223.9,97.2 190.1,115.3 217.7,139.7 177.5,142.0 189.4,175.2 150.7,158.1 145.7,197.5 120.0,171.6 94.8,195.5 88.6,159.2 47.7,178.0 57.8,144.8 18.4,141.0 51.1,115.2 9.0,96.4 58.8,88.1 28.7,54.0 74.8,64.2 71.1,28.1 104.1,52.8" transform="translate(7 8)"/>
+          <polygon class="body" points="120.0,16.5 136.0,52.5 170.8,25.1 163.6,65.8 209.2,55.2 184.6,87.0 223.9,97.2 190.1,115.3 217.7,139.7 177.5,142.0 189.4,175.2 150.7,158.1 145.7,197.5 120.0,171.6 94.8,195.5 88.6,159.2 47.7,178.0 57.8,144.8 18.4,141.0 51.1,115.2 9.0,96.4 58.8,88.1 28.7,54.0 74.8,64.2 71.1,28.1 104.1,52.8"/>
+        </svg>
+        <div class="links">
+          <a href="mailto:info@felixwaltz.de" aria-label="E-Mail an Felix" title="E-Mail">
+            <span class="ico"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="1"/><path d="M3 6l9 7 9-7"/></svg></span>
+            Mail
+          </a>
+          <a href="https://www.instagram.com/waltzfelix" target="_blank" rel="noopener noreferrer" aria-label="Felix auf Instagram" title="Instagram">
+            <span class="ico"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r=".9" fill="currentColor" stroke="none"/></svg></span>
+            Insta
+          </a>
+        </div>
       </div>
     </div>
   </header>
