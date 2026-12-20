@@ -73,7 +73,35 @@
     transition: transform .55s cubic-bezier(.3,1.4,.4,1);
   }
   .star-btn:hover .knob, .star-btn:focus-visible .knob { transform: rotate(-35deg); }
-  .star-btn[aria-expanded="true"] .knob { transform: rotate(75deg); }
+  .star-btn[aria-expanded="true"] .knob { transform: rotate(135deg); }
+  /* Aufdrehen: Regler schnellt auf 10, zittert immer stärker, dann knallt es */
+  .star-btn.charge .knob { animation: rev .48s linear both; }
+  .star-btn.charge { animation: rattle .48s linear both; }
+  @keyframes rev {
+    0%   { transform: rotate(-60deg); animation-timing-function: cubic-bezier(.2,.8,.3,1); }
+    24%  { transform: rotate(135deg); }
+    32%  { transform: rotate(132deg); }
+    40%  { transform: rotate(138deg); }
+    48%  { transform: rotate(130deg); }
+    56%  { transform: rotate(140deg); }
+    64%  { transform: rotate(128deg); }
+    72%  { transform: rotate(142deg); }
+    80%  { transform: rotate(126deg); }
+    88%  { transform: rotate(144deg); }
+    100% { transform: rotate(135deg); }
+  }
+  @keyframes rattle {
+    0%, 24% { transform: none; }
+    32%  { transform: translate(.5px, -.5px); }
+    40%  { transform: translate(-1px, .5px); }
+    48%  { transform: translate(1px, 1px); }
+    56%  { transform: translate(-1.5px, -1px); }
+    64%  { transform: translate(1.5px, .5px); }
+    72%  { transform: translate(-2px, 1px); }
+    80%  { transform: translate(2px, -1.5px); }
+    88%  { transform: translate(-2.5px, 1.5px) scale(1.06); }
+    100% { transform: scale(1.1); }
+  }
   .star-btn:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
 
   .panel {
@@ -86,8 +114,8 @@
     display: grid;
     place-items: center;
     opacity: 0;
-    transform: scale(.1) rotate(-14deg);
-    transform-origin: 88% 0;
+    transform: scale(.05);
+    transform-origin: calc(100% - 10px) -17px;
     pointer-events: none;
     visibility: hidden;
     transition: opacity .15s ease, transform .15s ease, visibility 0s linear .15s;
@@ -97,12 +125,12 @@
     transform: none;
     pointer-events: auto;
     visibility: visible;
-    animation: pow .5s cubic-bezier(.2,1.6,.4,1) both;
+    animation: pow .42s cubic-bezier(.2,1.5,.4,1) both;
     transition: none;
   }
   @keyframes pow {
-    0%   { transform: scale(.1) rotate(-14deg); }
-    55%  { transform: scale(1.14) rotate(3deg); }
+    0%   { transform: scale(.05) rotate(-20deg); }
+    60%  { transform: scale(1.14) rotate(3deg); }
     100% { transform: scale(1) rotate(0); }
   }
   .burst { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -252,19 +280,32 @@
   (function () {
     var btn = document.getElementById('star');
     var panel = document.getElementById('panel');
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var busy = false;
     function setOpen(open) {
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
       panel.classList.toggle('open', open);
     }
+    function charge() {
+      if (still.matches) { setOpen(true); return; }
+      busy = true;
+      btn.classList.add('charge');
+      setTimeout(function () {
+        btn.classList.remove('charge');
+        busy = false;
+        setOpen(true);
+      }, 470);
+    }
     btn.addEventListener('click', function (e) {
       e.stopPropagation();
-      setOpen(btn.getAttribute('aria-expanded') !== 'true');
+      if (busy) return;
+      if (btn.getAttribute('aria-expanded') === 'true') setOpen(false); else charge();
     });
     document.addEventListener('click', function (e) {
-      if (!panel.contains(e.target)) setOpen(false);
+      if (!busy && !panel.contains(e.target)) setOpen(false);
     });
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') { setOpen(false); btn.focus(); }
+      if (e.key === 'Escape' && !busy) { setOpen(false); btn.focus(); }
     });
   })();
 </script>
