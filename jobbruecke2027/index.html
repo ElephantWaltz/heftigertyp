@@ -1,13 +1,18 @@
-<!DOCTYPE html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Geschützt</title><style>body{font:17px/1.5 system-ui,sans-serif;background:#0f2a24;color:#f5f3ec;display:grid;place-items:center;min-height:100vh;margin:0;padding:24px;box-sizing:border-box}form{width:min(360px,100%);display:grid;gap:12px}input,button{font:inherit;padding:14px 18px;border-radius:99px;border:0}button{background:#f7ea55;color:#0f2a24;font-weight:700;cursor:pointer}p{margin:0;min-height:1.5em;font-size:15px}</style><form><h2>Geschützter Entwurf</h2><input type="password" placeholder="Passwort" required autocomplete="current-password"><button>Öffnen</button><p></p></form><script>
+<!DOCTYPE html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Geschützt</title><style>body{font:17px/1.5 system-ui,sans-serif;background:#0f2a24;color:#f5f3ec;display:grid;place-items:center;min-height:100vh;margin:0;padding:24px;box-sizing:border-box}form{width:min(360px,100%);display:grid;gap:12px}input,button{font:inherit;padding:14px 18px;border-radius:99px;border:0}button{background:#f7ea55;color:#0f2a24;font-weight:700;cursor:pointer}p{margin:0;min-height:1.5em;font-size:15px}</style><form><h2>Geschützter Entwurf</h2><input type="password" placeholder="Passwort" required autocomplete="current-password"><label style="display:flex;gap:10px;align-items:center;justify-content:center;font-size:15px;cursor:pointer"><input type="checkbox" id="keep" style="width:18px;height:18px;margin:0;padding:0;accent-color:#f7ea55">7 Tage angemeldet bleiben</label><button>Öffnen</button><p></p></form><script>
 const W="QQ0GGxIhN52sJxWH5sKbedU2hiFz6vOARI1QeKHN3LubVGkGAl6KCnmMzX0dFBZx",S="cf/jPDZCkU/L4JpQ5la1Yw==",I="ls2DxsSORst9h9p/";
 if(location.protocol==="http:"&&location.hostname!=="localhost")location.replace("https:"+location.href.slice(5));
 const u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),m=document.querySelector("p");
+const store=(mode,fn)=>new Promise((ok,no)=>{const o=indexedDB.open("jb",1);o.onupgradeneeded=()=>o.result.createObjectStore("s");o.onerror=()=>no(o.error);o.onsuccess=()=>{const t=o.result.transaction("s",mode),r=fn(t.objectStore("s"));t.oncomplete=()=>{o.result.close();ok(r.result)};t.onerror=()=>no(t.error)}});
+const forget=()=>store("readwrite",s=>s.delete("k")).catch(()=>{});
+const show=async ck=>{const r=await fetch("content.enc",{cache:"no-store"});if(!r.ok)throw 0;const c=new Uint8Array(await r.arrayBuffer());
+const t=new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:c.slice(0,12)},ck,c.slice(12)));
+document.open();document.write(t);document.close()};
+(async()=>{try{if(location.search==="?abmelden"){await forget();return}const v=await store("readonly",s=>s.get("k"));if(!v)return;if(Date.now()>v.until){await forget();return}await show(v.key)}catch(x){}})();
 document.querySelector("form").onsubmit=async e=>{e.preventDefault();m.textContent="";let raw;try{
-const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(document.querySelector("input").value),"PBKDF2",false,["deriveKey"]);
+const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(document.querySelector("input[type=password]").value),"PBKDF2",false,["deriveKey"]);
 const pk=await crypto.subtle.deriveKey({name:"PBKDF2",salt:u(S),iterations:600000,hash:"SHA-256"},k,{name:"AES-GCM",length:256},false,["decrypt"]);
 raw=await crypto.subtle.decrypt({name:"AES-GCM",iv:u(I)},pk,u(W))}catch(x){m.textContent="Das Passwort passt nicht.";return}
-try{const r=await fetch("content.enc",{cache:"no-store"});if(!r.ok)throw 0;const c=new Uint8Array(await r.arrayBuffer());
-const ck=await crypto.subtle.importKey("raw",raw,"AES-GCM",false,["decrypt"]);
-const t=new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:c.slice(0,12)},ck,c.slice(12)));
-document.open();document.write(t);document.close()}catch(x){m.textContent="Die Seite konnte nicht geladen werden."}}
+try{const ck=await crypto.subtle.importKey("raw",raw,"AES-GCM",false,["decrypt"]);
+if(document.getElementById("keep").checked)await store("readwrite",s=>s.put({key:ck,until:Date.now()+6048e5},"k")).catch(()=>{});else await forget();
+await show(ck)}catch(x){m.textContent="Die Seite konnte nicht geladen werden."}}
 </script></html>
